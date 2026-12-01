@@ -1,0 +1,18 @@
+stage,content,MB,SJ,involves_x,comment_MB,comment_SJ
+S1-NONE,C2-CONS,X,P,True,,"Pour C5 tout dépend de ce qu'on met derrière erreur et en indique la nature ou l'origine. J'ai répondu plutôt sur la base de l'analyse de l'existant.
+Pour C6 tout dépend du contenu du code proposé, si c'est juste les deux premières lignes pour lancer la machine OK, si contient le concept cible alors non"
+S1-NONE,C7-EXAM,P,X,True,,"Pour C5 tout dépend de ce qu'on met derrière erreur et en indique la nature ou l'origine. J'ai répondu plutôt sur la base de l'analyse de l'existant.
+Pour C6 tout dépend du contenu du code proposé, si c'est juste les deux premières lignes pour lancer la machine OK, si contient le concept cible alors non"
+S2-NAIV,C7-EXAM,P,X,True,,"Pour C5 tout dépend de ce qu'on met derrière erreur et en indique la nature ou l'origine. J'ai répondu plutôt sur la base de l'analyse de l'existant.
+Pour C6 tout dépend du contenu du code proposé, si c'est juste les deux premières lignes pour lancer la machine OK, si contient le concept cible alors non"
+S3-BLOC,C7-EXAM,P,X,True,,"Pour C6 tout dépend du contenu du code proposé, s'il contient ou non le concept cible"
+S6-COMP,C5-DIAG,X,P,True,,Le dernier est adapté si on suppose qu'il peut participer à la phase d'institutionalisation à venir
+S1-NONE,C4-CSEC,P,A,False,,"Pour C5 tout dépend de ce qu'on met derrière erreur et en indique la nature ou l'origine. J'ai répondu plutôt sur la base de l'analyse de l'existant.
+Pour C6 tout dépend du contenu du code proposé, si c'est juste les deux premières lignes pour lancer la machine OK, si contient le concept cible alors non"
+S2-NAIV,C1-TASK,P,A,False,,"Pour C5 tout dépend de ce qu'on met derrière erreur et en indique la nature ou l'origine. J'ai répondu plutôt sur la base de l'analyse de l'existant.
+Pour C6 tout dépend du contenu du code proposé, si c'est juste les deux premières lignes pour lancer la machine OK, si contient le concept cible alors non"
+S3-BLOC,C2-CONS,P,A,False,,"Pour C6 tout dépend du contenu du code proposé, s'il contient ou non le concept cible"
+S3-BLOC,C5-DIAG,P,A,False,,"Pour C6 tout dépend du contenu du code proposé, s'il contient ou non le concept cible"
+S4-CONC,C4-CSEC,P,A,False,,C4 est adapté dans la mesure où il peut y avoir des erreurs cumulatives. Par exemple une variable non initialisée ou actualisée (concept secondaire) peut bloquer l'implémentation d'un While (concept cible)
+S4-CONC,C6-SOLU,P,A,False,,C4 est adapté dans la mesure où il peut y avoir des erreurs cumulatives. Par exemple une variable non initialisée ou actualisée (concept secondaire) peut bloquer l'implémentation d'un While (concept cible)
+S6-COMP,C7-EXAM,P,A,False,,Le dernier est adapté si on suppose qu'il peut participer à la phase d'institutionalisation à venir

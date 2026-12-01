@@ -7,8 +7,9 @@ as part of the experiment on LLM-generated feedback (CONTROL, FREE and CONSTRAIN
 campaign/
   1_pilot/          pilot annotation campaign: coding form and results
   2_full/           full campaign: game assignment, coding form and results
-  3_adjudication/   adjudication of the experts' disagreements: choices handed to the platform, gold standard
+  3_adjudication/   adjudication of the experts' disagreements: choices handed to the platform, consensus, gold standard
   4_llm/            LLM annotation: context files, rendered prompt, raw responses and results
+  5_adequacy/       pedagogical adequacy matrix: theoretical basis, matrices filled by the experts, final matrix
 data/
   input/
     imported/        raw exports, versioned
@@ -21,8 +22,9 @@ notebooks/
   03_coding_grid_pretest.ipynb      pilot game selection, coding grid pretest, inter-rater analysis
   04_full_campaign.ipynb            full campaign: game assignment and coding handoff
   05_full_campaign_analysis.ipynb   full campaign: inter-rater reliability analysis
-  06_adjudication.ipynb             adjudication campaign and gold standard
+  06_adjudication.ipynb             adjudication campaign, consensus campaign and gold standard
   07_llm_annotation.ipynb           annotation of the B/C feedback by frontier LLMs, evaluation against the gold standard
+  08_pedagogical_adequacy.ipynb     pedagogical adequacy matrix: agreement between experts, final matrix
 ```
 
 # 1/ Environment Setup
@@ -82,10 +84,15 @@ with `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `TYPESAFE_API_KEY`. Never write a
 | `campaign/2_full/full_form.pdf` | readable bilingual (EN/FR) rendering of `full_form.json`, for review outside the platform |
 | `campaign/2_full/full_result.csv` | full campaign annotation results, one row per (game, trace, expert), input of notebooks 05, 06 and 07 |
 | `campaign/3_adjudication/adjudication_result.csv` | adjudication campaign results (standard FEP export), one row per (game, trace, arbiter), input of notebook 06 |
+| `campaign/3_adjudication/consensus_result.csv` | consensus campaign results (standard FEP export), one row per (game, trace), input of notebook 06 |
 | `campaign/4_llm/platform_context.json` | export of the FEP webtool: trace labels, details panel rules, FEP level sheets and memo, feedback rendering rules |
 | `campaign/4_llm/game_rules.json` | Pyrates game rules (execution outcomes, control functions, line limits), written for the LLM prompt |
 | `campaign/4_llm/level_maps.json` | ASCII maps of the 8 levels with randomness and dynamics, checked against the game's Tiled maps |
 | `campaign/4_llm/game_interface.json` | student-side texts of the game (level panel, programming memo, interface, assistant panel), extracted from the Pyrates repository |
+| `campaign/5_adequacy/adidactic_situation_en.md` | definition of the adidactical situation on which the pedagogical adequacy matrix is based, and meaning of its values (A, P, X) |
+| `campaign/5_adequacy/adidactic_situation_fr.md` | French version of the same text (original) |
+| `campaign/5_adequacy/adequacy_matrix_MB.xlsx`, `adequacy_matrix_SJ.xlsx` | matrix filled independently by each pedagogical expert, input of notebook 08 |
+| `campaign/5_adequacy/adequacy_matrix_consensus.xlsx` | consensus matrix filled by the two experts, input of notebook 08 |
 
 `data/input/imported/` is versioned so that the notebooks can be replayed from a fresh clone.
 `data/input/cleaned/` and `data/output/` are not: both are rebuilt by running the notebooks.
@@ -98,8 +105,13 @@ with `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `TYPESAFE_API_KEY`. Never write a
 | `campaign/2_full/full_campaign_assignment.csv` | notebook 04 | assignment handed to the annotation platform |
 | `campaign/3_adjudication/adjudication_assignment.csv` | notebook 06 | games to adjudicate, one semicolon-separated list per arbiter |
 | `campaign/3_adjudication/adjudication_input.csv` | notebook 06 | the two experts' codings of the games to adjudicate (extract of `full_result.csv`), handed to the platform |
-| `campaign/3_adjudication/gold.csv` | notebook 06 | gold standard, one row per feedback, one label per question (empty when the arbiters disagree), input of notebook 07 |
+| `campaign/3_adjudication/consensus_assignment.csv` | notebook 06 | games holding a question the arbiters split on, for the `Consensus` account |
+| `campaign/3_adjudication/consensus_input.csv` | notebook 06 | the two arbiters' answers on these games (extract of `adjudication_result.csv`), handed to the platform |
+| `campaign/3_adjudication/gold.csv` | notebook 06 | gold standard, one row per feedback, one label per question (empty while a question is not settled), input of notebook 07 |
 | `campaign/4_llm/prompt_<version>.md` | notebook 07 | rendered prompt and sample contexts, for review |
+| `campaign/5_adequacy/adequacy_divergences.csv` | notebook 08 | cells on which the two experts disagree, with their comments |
+| `campaign/5_adequacy/adequacy_matrix_consensus_to_fill.xlsx` | notebook 08 | consensus matrix to fill, same format as the experts' files: cells in agreement filled, cells in disagreement empty |
+| `campaign/5_adequacy/adequacy_matrix.csv` | notebook 08 | final matrix, one row per cell (written once every cell is settled) |
 | `campaign/4_llm/llm_result.csv` | notebook 07 | LLM annotations in the FEP export format |
 | `campaign/4_llm/few_shot_examples.csv` | notebook 07 | trace ids of the few-shot examples of the prompt |
 | `campaign/4_llm/dev_scores.csv` | notebook 07 | dev-set agreement of each prompt version |
@@ -183,7 +195,8 @@ One measure per item feeds the summary table:
 
 Inputs `campaign/2_full/full_form.json`, `campaign/2_full/full_campaign_assignment.csv`,
 `campaign/2_full/full_result.csv` and, once the adjudication campaign is coded,
-`campaign/3_adjudication/adjudication_result.csv`. Each question on which the two experts of a
+`campaign/3_adjudication/adjudication_result.csv`, then `campaign/3_adjudication/consensus_result.csv`.
+Each question on which the two experts of a
 feedback disagree becomes a **choice** between their two answers. The two arbiters (`Penny` and
 `Shaquille`, the pilot experts) adjudicate every choice on the FEP platform: seeing both original
 codings (anonymized as expert A and expert B), the arbiter keeps, for each question in disagreement,
@@ -191,9 +204,9 @@ the complete answer of one of the two experts, without mixing them. The arbiter 
 text of its expert; for a question in agreement, the two experts' "other" texts are joined by ` / `.
 
 The gold standard is built question by question: a question gets its label from the experts'
-agreement or from the same answer reached by both arbiters; it stays empty when the arbiters reach
-different answers or an answer is neither expert's answer, while the other questions of the feedback
-keep their labels (`complete` tells whether every question of a feedback has a label).
+agreement, from the same answer reached by both arbiters, or from the consensus campaign when the
+arbiters reach different answers; it stays empty while the question is not settled or when an answer
+is not one of the two proposed, while the other questions of the feedback keep their labels (`complete` tells whether every question of a feedback has a label).
 
 Disagreement rule, shared with the platform: questions are compared one by one; for the
 multiple-choice questions, the comparison is on the set of ticked codes (order does not matter);
@@ -210,14 +223,27 @@ The adjudication campaign is exported in the standard FEP format (one row per (g
 one column per question, complete coding) as `adjudication_result.csv`. The notebook checks that every
 adjudicated answer is one of the two experts' answers, reports the agreement between arbiters per
 question (same answer kept), and writes `campaign/3_adjudication/gold.csv` (one row per feedback,
-one column per question, `complete` and `source` = `experts` or `adjudication`).
+one column per question, `complete` and `source` = `experts`, `adjudication` or `consensus`).
+
+The questions on which the two arbiters keep different answers are settled by both of them together,
+in a shared session, as a second adjudication campaign where the two arbiters take the place of the
+two experts (expert A = `Penny`, expert B = `Shaquille`). The questions already settled are identical
+on both sides and locked by the platform. Two files go to the platform:
+
+- `consensus_assignment.csv`: one row for the single `Consensus` account, with every game holding at
+  least one such question;
+- `consensus_input.csv`: the two arbiters' answers on every feedback of these games, an extract of
+  `adjudication_result.csv` in the same format.
+
+The export comes back as `consensus_result.csv`. The notebook checks that every answer is one of the
+two arbiters' answers and that no settled answer has changed.
 
 ## 3.7/ Notebook 07: LLM annotation
 
 Inputs `data/input/cleaned/cleaned_interaction_traces.csv`, `campaign/2_full/full_form.json`, the
 four context files of `campaign/4_llm/`, `campaign/2_full/full_result.csv` and
 `campaign/3_adjudication/gold.csv` (notebook 06).
-Annotates the B/C feedback with frontier LLMs (Claude Opus, GPT Sol, Jev), each treated as one
+Annotates the B/C feedback with frontier LLMs (Claude Opus 5.5, GPT 6.2 Sol, Jev 1.14), each treated as one
 more annotator. For every feedback, the prompt rebuilds what an expert sees on the FEP platform
 (same trace window, labels and details, feedback cleaned like the platform), plus the game
 knowledge the experts have (rules, maps, level dynamics, student interface and memo). The games coded
@@ -235,7 +261,8 @@ probabilities.
 
 `DRY_RUN = True` (default) makes no API call: the notebook renders the contexts, writes
 `campaign/4_llm/prompt_<version>.md` for review and estimates the cost. Raw responses are cached in
-`campaign/4_llm/raw/<model>.jsonl` (key: model, prompt version, trace), so a rerun makes no new call;
+`campaign/4_llm/raw/<model>.jsonl` (key: model, prompt version, fingerprint of the prompt, examples and
+settings, trace), so a rerun makes no new call, except for responses cut by the output limit;
 results go to `campaign/4_llm/llm_result.csv` in the FEP export format (`expert_id` = model id).
 
 Workflow once the gold standard exists: tune the prompt on the dev set (`RUN_SPLITS = ["dev"]`,
@@ -243,6 +270,17 @@ Workflow once the gold standard exists: tune the prompt on the dev set (`RUN_SPL
 `campaign/4_llm/dev_scores.csv`), freeze it, annotate and evaluate the test set once
 (`RUN_SPLITS = ["test"]`, `EVAL_SPLIT = "test"`), then annotate the production set with the batch
 functions.
+
+## 3.8/ Notebook 08: pedagogical adequacy matrix
+
+Inputs `campaign/2_full/full_form.json`, the two filled matrices of `campaign/5_adequacy/` and, once the
+disagreements are settled, `campaign/5_adequacy/adequacy_matrix_consensus.xlsx`. The matrix crosses the
+resolution stage with the content of the feedback (6 x 7 cells: expected, possible or excluded). The
+notebook measures the agreement between the two experts (Krippendorff's alpha, ordinal, with the nominal
+alpha, the raw agreement and the agreement on X / not X), lists the cells in disagreement, prepares the
+consensus matrix to fill (cells in agreement filled, cells in disagreement empty), and writes the final
+matrix once each of them is settled by discussion. It reads no feedback coding: the matrix is fixed before adequacy is
+compared between conditions.
 
 # 4/ Development Guidelines
 
